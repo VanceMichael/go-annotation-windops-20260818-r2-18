@@ -173,6 +173,7 @@ func TestCampaignCloseRequiresTerminalDependencies(t *testing.T) {
 }
 func TestIdempotencyScopeIncludesTenantMethodAndPath(t *testing.T) {
 	ctx := baseline()
+	check(t).allowed(EvaluateIdempotencyScopeMatches(ctx))
 	ctx.Metadata["path"] = "/api/permits"
 	checkDenied(t, "idempotency_scope_mismatch").denied(EvaluateIdempotencyScopeMatches(ctx))
 }

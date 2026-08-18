@@ -16,12 +16,8 @@ func EvaluateIdempotencyScopeMatches(ctx Context) (Result, error) {
 	storedMethod := ctx.Metadata["method"]
 	storedPath := ctx.Metadata["path"]
 	storedKey := ctx.Metadata["key"]
-	tenantMatches := storedTenant == ctx.TenantID
-	methodMatches := storedMethod == ctx.Method
-	keyMatches := storedKey == ctx.Key
-	_ = storedPath
-	if !tenantMatches || !methodMatches || !keyMatches {
-		return deny("idempotency_scope_mismatch", "idempotency key belongs to another tenant, method or key"), nil
+	if storedTenant != ctx.TenantID || storedMethod != ctx.Method || storedPath != ctx.Path || storedKey != ctx.Key {
+		return deny("idempotency_scope_mismatch", "idempotency key belongs to a different request scope"), nil
 	}
 	if ctx.ExpectedHash != ctx.PayloadHash {
 		return deny("idempotency_payload_mismatch", "idempotency request payload changed"), nil
